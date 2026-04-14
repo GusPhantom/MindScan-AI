@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Analisador de Mensagens Pro | IA Emocional</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      transition: all 0.3s ease;
+    }
+
+    /* Temas */
+    body.tema-escuro {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --text-primary: #ffffff;
+      --text-secondary: #cbd5e1;
+      --text-highlight: #22c55e;
+      --text-danger: #ef4444;
+      --text-warning: #eab308;
+      --text-info: #3b82f6;
+      --border-color: rgba(34, 197, 94, 0.3);
+      --shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+      --alert-bg: rgba(239, 68, 68, 0.2);
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --overlay-bg: rgba(0, 0, 0, 0.95);
+      --tutorial-bg: #1e293b;
+      --warning-bg: rgba(239, 68, 68, 0.15);
+      --tip-bg: rgba(34, 197, 94, 0.1);
+    }
+
+    body.tema-claro {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #e2e8f0;
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-highlight: #15803d;
+      --text-danger: #dc2626;
+      --text-warning: #d97706;
+      --text-info: #2563eb;
+      --border-color: rgba(34, 197, 94, 0.5);
+      --shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+      --alert-bg: rgba(239, 68, 68, 0.1);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --overlay-bg: rgba(0, 0, 0, 0.9);
+      --tutorial-bg: #ffffff;
+      --warning-bg: rgba(239, 68, 68, 0.1);
+      --tip-bg: rgba(34, 197, 94, 0.1);
+    }
+
+    body.tema-alto-contraste {
+      --bg-primary: #000000;
+      --bg-secondary: #1a1a1a;
+      --bg-card: #000000;
+      --text-primary: #ffff00;
+      --text-secondary: #ffffff;
+      --text-highlight: #ffff00;
+      --text-danger: #ff0000;
+      --text-warning: #ff8800;
+      --text-info: #00ffff;
+      --border-color: #ffff00;
+      --shadow: 0 0 0 2px #ffff00;
+      --alert-bg: #330000;
+      --card-bg: #000000;
+      --overlay-bg: #000000;
+      --tutorial-bg: #000000;
+      --warning-bg: #330000;
+      --tip-bg: #1a1a00;
+    }
+
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      transition: all 0.3s ease;
+    }
+
+    body.tema-escuro .animated-bg {
+      background: linear-gradient(125deg, #0f0c29, #302b63, #24243e);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    body.tema-claro .animated-bg {
+      background: linear-gradient(125deg, #e0e7ff, #c7d2fe, #e0e7ff);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    body.tema-alto-contraste .animated-bg {
+      background: #000000;
+      animation: none;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 90%;
+      margin: 20px auto;
+      padding: 20px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-radius: 32px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .theme-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-btn, .action-btn {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .theme-btn:hover, .action-btn:hover, .theme-btn.ativo {
+      background: #22c55e;
+      color: white;
+    }
+
+    .emergency-btn {
+      background: #dc2626;
+      color: white;
+      border-color: #dc2626;
+    }
+
+    .emergency-btn:hover {
+      background: #b91c1c;
+      transform: scale(1.05);
+    }
+
+    body.tema-alto-contraste .theme-btn.ativo {
+      background: #ffff00;
+      color: #000000;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #22c55e, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    body.tema-alto-contraste h1 {
+      background: none;
+      color: #ffff00;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .idioma-info {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .badge-idioma {
+      background: rgba(34, 197, 94, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      border-radius: 20px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: monospace;
+      resize: vertical;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-analisar {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secundario {
+      background: rgba(100, 116, 139, 0.3);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .settings-panel {
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 16px;
+      display: none;
+    }
+
+    .settings-panel.show {
+      display: block;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .setting-item label {
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .resultado-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 12px;
+      border-left: 4px solid #22c55e;
+      transition: transform 0.2s ease;
+    }
+
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--text-primary);
+    }
+
+    .progress-bar {
+      margin-top: 8px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.6s ease;
+    }
+
+    .resultado-final {
+      margin-top: 15px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 15px;
+      border: 2px solid var(--border-color);
+    }
+
+    .veredito {
+      font-size: 0.9rem;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      margin: 10px 0;
+      color: var(--text-primary);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .recomendacao {
+      background: rgba(34, 197, 94, 0.15);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border-left: 3px solid #22c55e;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .sugestao-resposta {
+      background: rgba(168, 85, 247, 0.15);
+      padding: 10px;
+      border-radius: 12px;
+      margin-top: 10px;
+      border-left: 3px solid #a855f7;
+      color: var(--text-primary);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .metricas-extras {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metrica {
+      flex: 1;
+      min-width: 80px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .metrica-label {
+      font-size: 9px;
+      color: var(--text-secondary);
+    }
+
+    .metrica-valor {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text-highlight);
+      word-wrap: break-word;
+    }
+
+    .comparacao {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .comparacao-item {
+      flex: 1;
+      min-width: 100px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .comparacao-item .metrica-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .comparacao-item .metrica-valor {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--text-highlight);
+    }
+
+    .comparacao-item div:last-child {
+      color: var(--text-secondary);
+      font-size: 10px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      font-size: 11px;
+    }
+
+    .stat-item {
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-weight: bold;
+      color: var(--text-highlight);
+    }
+
+    .feedback-area {
+      margin-top: 15px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .feedback-area div:first-child {
+      color: var(--text-primary);
+    }
+
+    .feedback-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .feedback-btn {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid var(--border-color);
+      padding: 5px 15px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    /* Modais */
+    .disclaimer-overlay, .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .disclaimer-modal, .modal-content {
+      max-width: 550px;
+      width: 100%;
+      max-height: 90vh;
+      background: var(--tutorial-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 28px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .disclaimer-modal h2, .modal-content h2, .modal-content h3 {
+      color: var(--text-primary);
+    }
+
+    .disclaimer-modal p, .modal-content p {
+      color: var(--text-primary);
+    }
+
+    .warning-box, .tip-box, .info-box, .help-numbers {
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 12px;
+    }
+
+    .warning-box {
+      background: var(--warning-bg);
+      border-left: 4px solid #ef4444;
+    }
+
+    .tip-box {
+      background: var(--tip-bg);
+      border-left: 4px solid #22c55e;
+    }
+
+    .info-box {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid #3b82f6;
+    }
+
+    .close-modal, .disclaimer-btn {
+      background: #22c55e;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .close-modal:hover, .disclaimer-btn:hover {
+      background: #16a34a;
+      transform: scale(1.02);
+    }
+
+    .btn-nao-mostrar {
+      background: rgba(100, 116, 139, 0.3);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 15px;
+      animation: pulse 1s infinite;
+      color: var(--text-primary);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 12px;
+      z-index: 1001;
+      animation: slideUp 0.3s ease;
+      white-space: nowrap;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    footer {
+      margin-top: 15px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 15px; }
+      h1 { font-size: 1.3rem; }
+      .top-bar { justify-content: center; }
+      .card-value { font-size: 14px; }
+      .toast { white-space: normal; text-align: center; max-width: 90%; }
+      .modal-content { padding: 20px; }
+    }
+  </style>
+</head>
+<body class="tema-escuro">
+
+<div class="animated-bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="theme-controls">
+      <button class="theme-btn" onclick="mudarTema('escuro')" id="btn-escuro">🌙</button>
+      <button class="theme-btn" onclick="mudarTema('claro')" id="btn-claro">☀️</button>
+      <button class="theme-btn" onclick="mudarTema('alto-contraste')" id="btn-contraste">⚡</button>
+      <button class="action-btn" onclick="toggleSettings()" id="configBtn">⚙️ Config</button>
+      <button class="action-btn emergency-btn" onclick="showEmergencyModal()" id="helpBtn">🆘 Ajuda</button>
+    </div>
+  </div>
+
+  <h1 id="appTitle">🧠 Analisador de Mensagens Pro</h1>
+  <div class="subtitle" id="appSubtitle">Análise · Recomendações · Comparação · Treinamento</div>
+
+  <div class="idioma-info">
+    <span class="badge-idioma" id="idiomaInfo">🌐 Detectando idioma...</span>
+  </div>
+
+  <div id="settingsPanel" class="settings-panel">
+    <div class="setting-item">
+      <label id="soundLabel">🔊 Alerta de risco (sonoro):</label>
+      <input type="checkbox" id="alertSound" checked>
+      <button class="test-sound-btn" onclick="testarSom()" style="background:rgba(34,197,94,0.3); border:1px solid var(--border-color); color:var(--text-primary); padding:4px 10px; border-radius:15px; cursor:pointer;">▶ Testar</button>
+    </div>
+  </div>
+
+  <textarea id="texto" placeholder="Digite sua mensagem para análise..."></textarea>
+
+  <div class="button-group">
+    <button class="btn-analisar" onclick="analisar()" id="analyzeBtn">🔍 Analisar</button>
+    <button class="btn-secundario" onclick="limparTexto()" id="clearBtn">🗑️ Limpar</button>
+    <button class="btn-secundario" onclick="carregarExemplo()" id="exampleBtn">📝 Exemplo</button>
+    <button class="btn-secundario" onclick="abrirTutorial()" id="tutorialBtn">🎓 Tutorial</button>
+  </div>
+
+  <div id="resultado"></div>
+  
+  <div id="feedbackArea" class="feedback-area" style="display: none;">
+    <div id="feedbackQuestion">📊 Esta análise foi útil?</div>
+    <div class="feedback-buttons">
+      <button class="feedback-btn" onclick="darFeedback(true)" id="feedbackYes">👍 Sim</button>
+      <button class="feedback-btn" onclick="darFeedback(false)" id="feedbackNo">👎 Não</button>
+    </div>
+  </div>
+
+  <footer id="footer">⚡ Ctrl+Enter | Análise IA | Recomendações inteligentes</footer>
+</div>
+
+<script>
+  // ==================== TRADUÇÕES ====================
+  const translations = {
+    pt: {
+      appTitle: "🧠 Analisador de Mensagens Pro",
+      appSubtitle: "Análise · Recomendações · Comparação · Treinamento",
+      configBtn: "⚙️ Config",
+      helpBtn: "🆘 Ajuda",
+      analyzeBtn: "🔍 Analisar",
+      clearBtn: "🗑️ Limpar",
+      exampleBtn: "📝 Exemplo",
+      tutorialBtn: "🎓 Tutorial",
+      soundLabel: "🔊 Alerta de risco (sonoro):",
+      feedbackQuestion: "📊 Esta análise foi útil?",
+      feedbackYes: "👍 Sim",
+      feedbackNo: "👎 Não",
+      footer: "⚡ Ctrl+Enter | Análise IA | Recomendações inteligentes",
+      placeholder: "Digite sua mensagem para análise...",
+      risk: "RISCO",
+      interest: "INTERESSE",
+      gaslighting: "GASLIGHTING",
+      riskLow: "Baixo",
+      riskMedium: "Médio",
+      riskHigh: "Alto",
+      detected: "Detectado",
+      notDetected: "Não detectado",
+      verdict: "Veredito",
+      recommendation: "Recomendação",
+      suggestion: "Sugestão de resposta",
+      tone: "TOM",
+      profile: "PERFIL",
+      urgency: "URGÊNCIA",
+      emotion: "EMOÇÃO",
+      characters: "caracteres",
+      words: "palavras",
+      questions: "perguntas",
+      keywords: "Palavras-chave",
+      none: "nenhuma",
+      loading: "Analisando...",
+      languageDetected: "Idioma detectado:",
+      soundTest: "🔊 Teste de som realizado!",
+      cleared: "🧹 Limpo!",
+      exampleLoaded: "✨ Exemplo carregado!",
+      health: "SAUDABILIDADE",
+      avgRisk: "MÉDIA RISCO",
+      healthy: "Saudável",
+      attention: "Atenção",
+      toxic: "Tóxico"
+    },
+    en: {
+      appTitle: "🧠 Message Analyzer Pro",
+      appSubtitle: "Analysis · Recommendations · Comparison · Training",
+      configBtn: "⚙️ Settings",
+      helpBtn: "🆘 Help",
+      analyzeBtn: "🔍 Analyze",
+      clearBtn: "🗑️ Clear",
+      exampleBtn: "📝 Example",
+      tutorialBtn: "🎓 Tutorial",
+      soundLabel: "🔊 Risk alert (sound):",
+      feedbackQuestion: "📊 Was this analysis helpful?",
+      feedbackYes: "👍 Yes",
+      feedbackNo: "👎 No",
+      footer: "⚡ Ctrl+Enter | AI Analysis | Smart recommendations",
+      placeholder: "Type your message for analysis...",
+      risk: "RISK",
+      interest: "INTEREST",
+      gaslighting: "GASLIGHTING",
+      riskLow: "Low",
+      riskMedium: "Medium",
+      riskHigh: "High",
+      detected: "Detected",
+      notDetected: "Not detected",
+      verdict: "Verdict",
+      recommendation: "Recommendation",
+      suggestion: "Response suggestion",
+      tone: "TONE",
+      profile: "PROFILE",
+      urgency: "URGENCY",
+      emotion: "EMOTION",
+      characters: "characters",
+      words: "words",
+      questions: "questions",
+      keywords: "Keywords",
+      none: "none",
+      loading: "Analyzing...",
+      languageDetected: "Language detected:",
+      soundTest: "🔊 Sound test completed!",
+      cleared: "🧹 Cleared!",
+      exampleLoaded: "✨ Example loaded!",
+      health: "HEALTH",
+      avgRisk: "AVG RISK",
+      healthy: "Healthy",
+      attention: "Attention",
+      toxic: "Toxic"
+    },
+    es: {
+      appTitle: "🧠 Analizador de Mensajes Pro",
+      appSubtitle: "Análisis · Recomendaciones · Comparación · Entrenamiento",
+      configBtn: "⚙️ Config",
+      helpBtn: "🆘 Ayuda",
+      analyzeBtn: "🔍 Analizar",
+      clearBtn: "🗑️ Limpiar",
+      exampleBtn: "📝 Ejemplo",
+      tutorialBtn: "🎓 Tutorial",
+      soundLabel: "🔊 Alerta de riesgo (sonido):",
+      feedbackQuestion: "📊 ¿Fue útil este análisis?",
+      feedbackYes: "👍 Sí",
+      feedbackNo: "👎 No",
+      footer: "⚡ Ctrl+Enter | Análisis IA | Recomendaciones inteligentes",
+      placeholder: "Escribe tu mensaje para analizar...",
+      risk: "RIESGO",
+      interest: "INTERÉS",
+      gaslighting: "GASLIGHTING",
+      riskLow: "Bajo",
+      riskMedium: "Medio",
+      riskHigh: "Alto",
+      detected: "Detectado",
+      notDetected: "No detectado",
+      verdict: "Veredicto",
+      recommendation: "Recomendación",
+      suggestion: "Sugerencia de respuesta",
+      tone: "TONO",
+      profile: "PERFIL",
+      urgency: "URGENCIA",
+      emotion: "EMOCIÓN",
+      characters: "caracteres",
+      words: "palabras",
+      questions: "preguntas",
+      keywords: "Palabras clave",
+      none: "ninguna",
+      loading: "Analizando...",
+      languageDetected: "Idioma detectado:",
+      soundTest: "🔊 ¡Prueba de sonido completada!",
+      cleared: "🧹 ¡Limpiado!",
+      exampleLoaded: "✨ ¡Ejemplo cargado!",
+      health: "SALUD",
+      avgRisk: "RIESGO MEDIO",
+      healthy: "Saludable",
+      attention: "Atención",
+      toxic: "Tóxico"
+    }
+  };
+
+  let currentLang = 'pt';
+  
+  function detectBrowserLanguage() {
+    const browserLang = navigator.language || navigator.userLanguage;
+    if (browserLang.startsWith('pt')) return 'pt';
+    if (browserLang.startsWith('en')) return 'en';
+    if (browserLang.startsWith('es')) return 'es';
+    return 'pt';
+  }
+  
+  function applyTranslations() {
+    const t = translations[currentLang];
+    document.getElementById('appTitle').innerHTML = t.appTitle;
+    document.getElementById('appSubtitle').innerText = t.appSubtitle;
+    document.getElementById('configBtn').innerHTML = t.configBtn;
+    document.getElementById('helpBtn').innerHTML = t.helpBtn;
+    document.getElementById('analyzeBtn').innerHTML = t.analyzeBtn;
+    document.getElementById('clearBtn').innerHTML = t.clearBtn;
+    document.getElementById('exampleBtn').innerHTML = t.exampleBtn;
+    document.getElementById('tutorialBtn').innerHTML = t.tutorialBtn;
+    document.getElementById('soundLabel').innerHTML = t.soundLabel;
+    document.getElementById('feedbackQuestion').innerHTML = t.feedbackQuestion;
+    document.getElementById('feedbackYes').innerHTML = t.feedbackYes;
+    document.getElementById('feedbackNo').innerHTML = t.feedbackNo;
+    document.getElementById('footer').innerHTML = t.footer;
+    document.getElementById('texto').placeholder = t.placeholder;
+    document.getElementById('idiomaInfo').innerHTML = `🌐 ${t.languageDetected} ${currentLang.toUpperCase()}`;
+  }
+  
+  const idiomaSalvo = localStorage.getItem('appLanguage');
+  if (idiomaSalvo && translations[idiomaSalvo]) {
+    currentLang = idiomaSalvo;
+  } else {
+    currentLang = detectBrowserLanguage();
+  }
+  applyTranslations();
+  
+  // ==================== SISTEMA DE ÁUDIO ====================
+  let audioContext = null;
+  let audioInicializado = false;
+  
+  function initAudio() {
+    if (audioInicializado) return;
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      audioInicializado = true;
+    } catch(e) { console.log("Web Audio API não suportada"); }
+  }
+  
+  function playBeep() {
+    const settings = getAlertSettings();
+    if (!settings.sound) return false;
+    try {
+      if (!audioInicializado) initAudio();
+      if (audioContext) {
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.frequency.value = 880;
+        gainNode.gain.value = 0.4;
+        oscillator.start();
+        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.6);
+        oscillator.stop(audioContext.currentTime + 0.6);
+        return true;
+      }
+    } catch(e) { console.log("Erro ao reproduzir som:", e); }
+    return false;
+  }
+  
+  function alertaSonoro() {
+    const settings = getAlertSettings();
+    if (!settings.sound) return;
+    
+    playBeep();
+    
+    if (window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        const msg = currentLang === 'pt' ? "Atenção! Risco de manipulação acima de 50%." :
+                    currentLang === 'en' ? "Warning! Manipulation risk above 50%." :
+                    "¡Atención! Riesgo de manipulación superior al 50%.";
+        const utterance = new SpeechSynthesisUtterance(msg);
+        utterance.lang = currentLang === 'pt' ? "pt-BR" : currentLang === 'en' ? "en-US" : "es-ES";
+        utterance.volume = 0.8;
+        utterance.rate = 0.9;
+        setTimeout(() => window.speechSynthesis.speak(utterance), 100);
+      } catch(e) { console.log("Erro na fala:", e); }
+    }
+  }
+  
+  function testarSom() {
+    initAudio();
+    if (playBeep()) {
+      mostrarToast(translations[currentLang].soundTest);
+    } else {
+      mostrarToast("🔊 Teste: verifique se o som do dispositivo está ligado");
+    }
+  }
+  
+  document.body.addEventListener('click', function initAudioOnClick() {
+    initAudio();
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+  });
+  
+  // ==================== DISCLAIMER ====================
+  function mostrarDisclaimer() {
+    const naoMostrar = localStorage.getItem('naoMostrarDisclaimer');
+    if (naoMostrar === 'true') return;
+    
+    const t = translations[currentLang];
+    const overlay = document.createElement('div');
+    overlay.className = 'disclaimer-overlay';
+    overlay.innerHTML = `
+      <div class="disclaimer-modal">
+        <div style="font-size: 56px; text-align: center;">⚠️</div>
+        <h2>${currentLang === 'pt' ? 'Aviso Importante' : currentLang === 'en' ? 'Important Notice' : 'Aviso Importante'}</h2>
+        <p>${currentLang === 'pt' ? 'Este aplicativo utiliza IA para análise de mensagens. É importante entender que:' : 
+           currentLang === 'en' ? 'This app uses AI for message analysis. Please understand that:' :
+           'Esta aplicación utiliza IA para análisis de mensajes. Es importante entender que:'}</p>
+        <div class="disclaimer-warning">
+          <p>🔍 <strong>${currentLang === 'pt' ? 'A análise pode conter erros ou imprecisões' : 'Analysis may contain errors or inaccuracies'}</strong></p>
+          <p>📊 <strong>${currentLang === 'pt' ? 'Os resultados são estimativas, não verdades absolutas' : 'Results are estimates, not absolute truths'}</strong></p>
+          <p>🎯 <strong>${currentLang === 'pt' ? 'Não substitui avaliação profissional' : 'Does not replace professional evaluation'}</strong></p>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap;">
+          <button class="disclaimer-btn btn-entendi" onclick="fecharDisclaimer(false)">👍 ${currentLang === 'pt' ? 'Entendi' : 'Got it'}</button>
+          <button class="disclaimer-btn btn-nao-mostrar" onclick="fecharDisclaimer(true)">🔇 ${currentLang === 'pt' ? 'Não mostrar novamente' : "Don't show again"}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function fecharDisclaimer(naoMostrar) {
+    if (naoMostrar) localStorage.setItem('naoMostrarDisclaimer', 'true');
+    const overlay = document.querySelector('.disclaimer-overlay');
+    if (overlay) overlay.remove();
+    document.body.style.overflow = '';
+  }
+  
+  // ==================== CÓDIGO PRINCIPAL ====================
+  let historicoAnalises = [];
+  let ultimaAnalise = null;
+  let feedbackDado = false;
+  
+  function toggleSettings() {
+    document.getElementById('settingsPanel').classList.toggle('show');
+  }
+  
+  function getAlertSettings() {
+    return {
+      sound: document.getElementById('alertSound')?.checked !== false
+    };
+  }
+  
+  // Dicionários de palavras
+  const wordDictionaries = {
+    pt: {
+      manipulacao: ["juro", "confia", "acredita", "nunca", "sempre", "garanto", "prometo", "acredite em mim", "pode confiar"],
+      interesse: ["vamos", "quero", "gosto", "saudade", "adoro", "encontrar", "juntos", "apaixonado", "te amo"],
+      gaslighting: ["você está louco", "você exagera", "coisa da sua cabeça", "nunca aconteceu", "você inventa", "para de neura", "isso é normal"],
+      tristeza: ["triste", "chorar", "sozinho", "abandonado"],
+      alegria: ["feliz", "alegre", "maravilhoso", "incrível"],
+      amor: ["amo", "amor", "paixão", "coração"],
+      raiva: ["raiva", "ódio", "detesto", "revoltado"],
+      urgencia: ["agora", "rápido", "urgente", "imediatamente", "já"]
+    },
+    en: {
+      manipulacao: ["swear", "trust me", "believe", "never", "always", "promise", "honestly"],
+      interesse: ["let's", "want", "like", "miss you", "love", "meet", "together", "date"],
+      gaslighting: ["you're crazy", "you exaggerate", "in your head", "never happened", "you're dramatic"],
+      tristeza: ["sad", "cry", "alone", "lonely"],
+      alegria: ["happy", "joy", "wonderful", "amazing"],
+      amor: ["love", "heart", "passion"],
+      raiva: ["angry", "hate", "mad", "rage"],
+      urgencia: ["now", "quick", "urgent", "immediately", "asap"]
+    },
+    es: {
+      manipulacao: ["juro", "confía", "cree", "nunca", "siempre", "garantizo", "prometo"],
+      interesse: ["vamos", "quiero", "gusta", "te extraño", "adoro", "encontrar", "juntos", "enamorado"],
+      gaslighting: ["estás loco", "exageras", "cosa de tu cabeza", "nunca pasó", "inventas"],
+      tristeza: ["triste", "llorar", "solo", "abandonado"],
+      alegria: ["feliz", "alegre", "maravilloso", "increíble"],
+      amor: ["amo", "amor", "corazón"],
+      raiva: ["rabia", "odio", "enfadado"],
+      urgencia: ["ahora", "rápido", "urgente", "inmediatamente", "ya"]
+    }
+  };
+  
+  function detectMessageLanguage(texto) {
+    const textLower = texto.toLowerCase();
+    let scores = { pt: 0, en: 0, es: 0 };
+    
+    for (let lang in wordDictionaries) {
+      const dict = wordDictionaries[lang];
+      for (let category in dict) {
+        dict[category].forEach(word => {
+          if (textLower.includes(word)) scores[lang] += 2;
+        });
+      }
+    }
+    
+    let maxLang = 'pt';
+    let maxScore = 0;
+    for (let lang in scores) {
+      if (scores[lang] > maxScore) {
+        maxScore = scores[lang];
+        maxLang = lang;
+      }
+    }
+    return maxLang;
+  }
+  
+  function mostrarToast(msg) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+  
+  function showEmergencyModal() {
+    const t = translations[currentLang];
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal-content">
+        <div style="font-size: 48px; text-align: center;">🆘</div>
+        <h2>${currentLang === 'pt' ? 'Centrais de Ajuda' : currentLang === 'en' ? 'Help Centers' : 'Centros de Ayuda'}</h2>
+        <div class="help-numbers">
+          <p><strong>📞 CVV - Centro de Valorização da Vida</strong><br>188 (24h - gratuito)</p>
+          <p><strong>👩‍⚖️ Delegacia da Mulher</strong><br>180 (Central de Atendimento)</p>
+          <p><strong>💬 Aconselhamento Psicológico</strong><br>Busque um profissional de confiança</p>
+          <p><strong>⚠️ Emergência</strong><br>Ligue 190 (Polícia Militar)</p>
+        </div>
+        <button class="close-modal" onclick="this.closest('.modal-overlay').remove(); document.body.style.overflow = '';">${t.feedbackYes}</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+  }
+  
+  // TUTORIAL EXPANDIDO COM MUITO MAIS CONTEÚDO
+  function abrirTutorial() {
+    const t = translations[currentLang];
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal-content">
+        <div style="font-size: 48px; text-align: center;">🎓</div>
+        <h2>📚 Guia Completo - Como Identificar Manipulação</h2>
+        
+        <!-- O que é Gaslighting -->
+        <div class="info-box">
+          <h3>🧠 O que é Gaslighting?</h3>
+          <p>Gaslighting é uma forma de abuso psicológico onde a pessoa faz você duvidar da sua própria memória, percepção ou sanidade. O termo vem do filme "Gaslight" (1944).</p>
+        </div>
+        
+        <!-- Sinais de Alerta -->
+        <div class="warning-box">
+          <h3>⚠️ 10 Sinais de Alerta de Gaslighting:</h3>
+          <p>1. <strong>"Você está louco(a)"</strong> - Questionando sua sanidade</p>
+          <p>2. <strong>"Isso nunca aconteceu"</strong> - Negando eventos que você lembra</p>
+          <p>3. <strong>"Você exagera demais"</strong> - Minimizando seus sentimentos</p>
+          <p>4. <strong>"Todo mundo acha isso normal"</strong> - Pressão social falsa</p>
+          <p>5. <strong>"Se você me amasse..."</strong> - Chantagem emocional</p>
+          <p>6. <strong>"Você é sensível demais"</strong> - Invalidação emocional</p>
+          <p>7. <strong>"Você está imaginando coisas"</strong> - Dúvida sobre sua percepção</p>
+          <p>8. <strong>"Isso é problema seu"</strong> - Transferência de culpa</p>
+          <p>9. <strong>"Você nunca lembra das coisas direito"</strong> - Atacando sua memória</p>
+          <p>10. <strong>"Você está sendo dramático(a)"</strong> - Desqualificando suas emoções</p>
+        </div>
+        
+        <!-- Frases de Manipulação Comuns -->
+        <div class="warning-box">
+          <h3>🔍 Frases Típicas de Manipulação:</h3>
+          <p>• "Juro por tudo que é sagrado..."</p>
+          <p>• "Confia em mim, eu nunca mentiria para você"</p>
+          <p>• "Você está vendo coisa onde não existe"</p>
+          <p>• "Ninguém mais reclama disso, só você"</p>
+          <p>• "Você está destruindo nossa relação com sua desconfiança"</p>
+          <p>• "Isso é coisa da sua cabeça, procura um psicólogo"</p>
+          <p>• "Você é muito paranoico(a)"</p>
+        </div>
+        
+        <!-- Como se Proteger -->
+        <div class="tip-box">
+          <h3>💚 Como se Proteger do Gaslighting:</h3>
+          <p>✓ <strong>Confie nos seus sentimentos</strong> - Se algo parece errado, provavelmente está</p>
+          <p>✓ <strong>Mantenha um diário</strong> - Registre conversas e eventos importantes</p>
+          <p>✓ <strong>Converse com pessoas de confiança</strong> - Obtenha perspectiva externa</p>
+          <p>✓ <strong>Estabeleça limites claros</strong> - Não negocie seu bem-estar emocional</p>
+          <p>✓ <strong>Busque ajuda profissional</strong> - Terapeutas podem ajudar a identificar padrões</p>
+          <p>✓ <strong>Salve prints e áudios</strong> - Tenha provas para não duvidar de si mesmo</p>
+          <p>✓ <strong>Pratique a autoafirmação</strong> - Lembre-se do seu valor diariamente</p>
+        </div>
+        
+        <!-- Como Responder -->
+        <div class="tip-box">
+          <h3>💬 Como Responder a Frases Manipuladoras:</h3>
+          <p>• "Não concordo com essa visão. Vamos conversar com calma."</p>
+          <p>• "Eu lembro das coisas de forma diferente."</p>
+          <p>• "Meus sentimentos são válidos e não vou ignorá-los."</p>
+          <p>• "Preciso de um tempo para pensar sobre isso."</p>
+          <p>• "Não vou continuar essa conversa se for para ser desrespeitado(a)."</p>
+          <p>• "Vamos focar nos fatos, não nas emoções exageradas."</p>
+        </div>
+        
+        <!-- Entendendo os Resultados da Análise -->
+        <div class="info-box">
+          <h3>📊 Entendendo os Resultados da Análise:</h3>
+          <p><strong>🟢 Risco 0-25% (Baixo):</strong> Mensagem aparentemente normal, sem grandes sinais de alerta.</p>
+          <p><strong>🟡 Risco 25-55% (Médio):</strong> Alguns sinais de manipulação detectados. Mantenha atenção.</p>
+          <p><strong>🔴 Risco 55-100% (Alto):</strong> Fortes indícios de manipulação. Reflita antes de responder.</p>
+          <p><strong>🎭 Gaslighting Detectado:</strong> Frases que fazem você duvidar da realidade foram identificadas.</p>
+          <p><strong>📈 Média de Risco:</strong> Mostra o padrão da pessoa ao longo do tempo.</p>
+          <p><strong>📊 Saudabilidade:</strong> Quão saudável é a comunicação comparada a um padrão ideal.</p>
+        </div>
+        
+        <!-- Dicas Extras -->
+        <div class="tip-box">
+          <h3>🌟 Dicas Extras para Relacionamentos Saudáveis:</h3>
+          <p>• Comunicação aberta e honesta é a base de qualquer relação saudável</p>
+          <p>• Respeito mútuo significa validar os sentimentos do outro</p>
+          <p>• Pedir desculpas sinceras quando erra é sinal de maturidade</p>
+          <p>• Ninguém tem o direito de te fazer sentir culpado por ter emoções</p>
+          <p>• Relacionamentos saudáveis não envolvem medo, controle ou humilhação</p>
+        </div>
+        
+        <!-- Quando Buscar Ajuda -->
+        <div class="warning-box">
+          <h3>🆘 Quando Buscar Ajuda Profissional:</h3>
+          <p>• Você se sente constantemente confuso ou duvidando de si mesmo</p>
+          <p>• Está perdendo a confiança na sua própria percepção da realidade</p>
+          <p>• Sente ansiedade ou depressão relacionada à relação</p>
+          <p>• Está se isolando de amigos e familiares</p>
+          <p>• Acha que precisa "provar" sua sanidade para o outro</p>
+        </div>
+        
+        <p style="margin-top: 15px; font-size: 12px; text-align: center;">Lembre-se: a análise é uma ferramenta de apoio, não substitui avaliação profissional. Sua segurança e bem-estar vêm em primeiro lugar.</p>
+        
+        <button class="close-modal" onclick="this.closest('.modal-overlay').remove(); document.body.style.overflow = '';">✅ Entendi, fechar tutorial</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.remove();
+        document.body.style.overflow = '';
+      }
+    });
+  }
+  
+  function limparTexto() {
+    document.getElementById("texto").value = "";
+    document.getElementById("resultado").innerHTML = "";
+    document.getElementById("feedbackArea").style.display = "none";
+    mostrarToast(translations[currentLang].cleared);
+  }
+  
+  const exemplosLista = {
+    pt: [
+      "Eu juro por tudo que não fiz nada! Confia em mim, você está exagerando como sempre. Vamos nos encontrar?",
+      "Estou tão feliz! Pensei em você hoje. Quero muito te ver, sinto sua falta. Você é especial para mim.",
+      "Você está louco? Isso nunca aconteceu. Você sempre inventa coisas da sua cabeça. Para de neura!",
+      "Oi, tudo bem? Gostaria de saber se você tem interesse em um projeto incrível. Prometo que vale a pena!",
+      "Estou me sentindo tão sozinho ultimamente... A vida tem sido difícil. Sinto falta dos momentos bons.",
+      "Não acredito no que você fez! Estou com muita raiva e decepcionado. Isso foi uma grande injustiça.",
+      "Vamos marcar algo? Adoro passar tempo com você. Penso em você sempre e quero muito te encontrar em breve!"
+    ],
+    en: [
+      "I swear I didn't do anything wrong! Trust me, you're exaggerating as always. Let's meet?",
+      "I'm so happy! I thought of you today. I really want to see you, I miss you. You're special to me.",
+      "Are you crazy? That never happened. You always make things up in your head. Stop overthinking!",
+      "Hi, how are you? I'd like to know if you're interested in an amazing project. I promise it's worth it!",
+      "I've been feeling so lonely lately... Life has been hard. I miss the good times.",
+      "I can't believe what you did! I'm so angry and disappointed. This is such an injustice.",
+      "Let's meet up? I love spending time with you. I always think about you and really want to see you soon!"
+    ],
+    es: [
+      "¡Juro que no hice nada mal! Confía en mí, siempre exageras. ¿Vamos a encontrarnos?",
+      "¡Estoy tan feliz! Pensé en ti hoy. Quiero verte mucho, te extraño. Eres especial para mí.",
+      "¿Estás loco? Eso nunca pasó. Siempre inventas cosas en tu cabeza. ¡Deja de pensar de más!",
+      "Hola, ¿cómo estás? Me gustaría saber si te interesa un proyecto increíble. ¡Prometo que vale la pena!",
+      "Me he sentido tan solo últimamente... La vida ha sido difícil. Extraño los buenos momentos.",
+      "¡No puedo creer lo que hiciste! Estoy muy enojado y decepcionado. ¡Esto es una gran injusticia!",
+      "¿Nos encontramos? Me encanta pasar tiempo contigo. Siempre pienso en ti y quiero verte pronto."
+    ]
+  };
+  
+  function carregarExemplo() {
+    const lista = exemplosLista[currentLang] || exemplosLista.pt;
+    const indiceAleatorio = Math.floor(Math.random() * lista.length);
+    document.getElementById("texto").value = lista[indiceAleatorio];
+    mostrarToast(translations[currentLang].exampleLoaded);
+  }
+  
+  function darFeedback(util) {
+    if (feedbackDado) { mostrarToast("Feedback já registrado!"); return; }
+    feedbackDado = true;
+    mostrarToast(util ? "👍 Obrigado!" : "👎 Vamos melhorar!");
+  }
+  
+  function analisar() {
+    const texto = document.getElementById("texto").value.trim();
+    if (texto === "") { mostrarToast(translations[currentLang].placeholder); return; }
+    
+    const idiomaMsg = detectMessageLanguage(texto);
+    const dict = wordDictionaries[idiomaMsg] || wordDictionaries.pt;
+    document.getElementById("idiomaInfo").innerHTML = `🌐 ${translations[currentLang].languageDetected} ${idiomaMsg.toUpperCase()}`;
+    document.getElementById("resultado").innerHTML = `<div class="loading">${translations[currentLang].loading}</div>`;
+    setTimeout(() => realizarAnalise(texto, dict, idiomaMsg), 150);
+  }
+  
+  function realizarAnalise(texto, dict, idiomaMsg) {
+    const t = translations[currentLang];
+    const textoLower = texto.toLowerCase();
+    let risco = 0, interesse = 0, gaslightingScore = 0, urgenciaScore = 0;
+    let palavrasGaslighting = [], palavrasChave = [];
+    
+    dict.manipulacao.forEach(p => { if (textoLower.includes(p)) { risco += 12; palavrasChave.push(p); } });
+    dict.gaslighting.forEach(p => { if (textoLower.includes(p)) { gaslightingScore += 25; palavrasGaslighting.push(p); risco += 18; } });
+    dict.interesse.forEach(p => { if (textoLower.includes(p)) { interesse += 14; palavrasChave.push(p); } });
+    dict.urgencia.forEach(p => { if (textoLower.includes(p)) { urgenciaScore += 15; risco += 8; } });
+    
+    const qtdPerguntas = (textoLower.match(/\?/g) || []).length;
+    if (qtdPerguntas > 0) interesse += 8;
+    if (textoLower.includes("!")) urgenciaScore += 10;
+    
+    let emocao = "Neutra", emocaoIcone = "😐";
+    if (dict.amor.some(p => textoLower.includes(p))) { emocao = currentLang === 'pt' ? "Apaixonado(a)" : "In Love"; emocaoIcone = "💖"; }
+    else if (dict.raiva.some(p => textoLower.includes(p))) { emocao = currentLang === 'pt' ? "Irritado(a)" : "Angry"; emocaoIcone = "😤"; }
+    else if (dict.tristeza.some(p => textoLower.includes(p))) { emocao = currentLang === 'pt' ? "Triste/Saudade" : "Sad/Missing"; emocaoIcone = "😔"; }
+    else if (dict.alegria.some(p => textoLower.includes(p))) { emocao = currentLang === 'pt' ? "Feliz/Otimista" : "Happy/Optimistic"; emocaoIcone = "😊"; }
+    
+    const numPalavras = texto.split(/\s+/).length;
+    let perfil = "", perfilIcone = "";
+    if (risco > 50 && gaslightingScore > 20) { perfil = currentLang === 'pt' ? "Manipulador" : "Manipulative"; perfilIcone = "🎭"; }
+    else if (interesse > 50 && risco < 30) { perfil = currentLang === 'pt' ? "Interessado Genuíno" : "Genuinely Interested"; perfilIcone = "💚"; }
+    else if (urgenciaScore > 20) { perfil = currentLang === 'pt' ? "Urgente" : "Urgent"; perfilIcone = "⏰"; }
+    else { perfil = currentLang === 'pt' ? "Comum" : "Common"; perfilIcone = "👤"; }
+    
+    let tom = currentLang === 'pt' ? "Neutro" : "Neutral";
+    if (urgenciaScore > 25) tom = currentLang === 'pt' ? "Urgente ⚡" : "Urgent ⚡";
+    else if (gaslightingScore > 20) tom = currentLang === 'pt' ? "Defensivo/Agressivo 🗡️" : "Defensive/Aggressive 🗡️";
+    else if (interesse > 40) tom = currentLang === 'pt' ? "Afetuoso 💕" : "Affectionate 💕";
+    
+    risco = Math.min(100, risco + gaslightingScore);
+    interesse = Math.min(100, interesse);
+    urgenciaScore = Math.min(100, urgenciaScore);
+    
+    // ALERTA SONORO - limite fixo em 50%
+    if (risco >= 50 && gaslightingScore > 10) {
+      alertaSonoro();
+    }
+    
+    let saudabilidade = Math.max(0, 100 - risco - gaslightingScore);
+    let comparacaoMsg = saudabilidade > 70 ? "✅ " + t.healthy : (saudabilidade > 40 ? "⚠️ " + t.attention : "🔴 " + t.toxic);
+    
+    let mediaRisco = 0;
+    if (historicoAnalises.length > 0) {
+      const soma = historicoAnalises.reduce((a, b) => a + (b.risco || 0), 0);
+      mediaRisco = Math.round(soma / historicoAnalises.length);
+    }
+    historicoAnalises.push({ risco, data: new Date() });
+    if (historicoAnalises.length > 10) historicoAnalises.shift();
+    const soma = historicoAnalises.reduce((a, b) => a + (b.risco || 0), 0);
+    mediaRisco = Math.round(soma / historicoAnalises.length);
+    
+    let recomendacaoTexto = "";
+    let sugestaoResposta = "";
+    if (gaslightingScore > 20) {
+      recomendacaoTexto = currentLang === 'pt' ? 'Gaslighting é abuso psicológico. Busque apoio de pessoas de confiança!' : 'Gaslighting is psychological abuse. Seek support from trusted people!';
+      sugestaoResposta = currentLang === 'pt' ? '"Não concordo. Vamos conversar com calma e respeito."' : '"I disagree. Let\'s talk calmly and respectfully."';
+    } else if (risco > 50) {
+      recomendacaoTexto = currentLang === 'pt' ? 'Alto risco detectado. Reflita antes de responder e desconfie de promessas exageradas.' : 'High risk detected. Think before responding and be wary of exaggerated promises.';
+      sugestaoResposta = currentLang === 'pt' ? '"Preciso pensar melhor sobre isso. Vamos conversar outro momento."' : '"I need to think better about this. Let\'s talk another time."';
+    } else if (interesse > 60) {
+      recomendacaoTexto = currentLang === 'pt' ? 'Interesse genuíno detectado! Continue a conversa com confiança.' : 'Genuine interest detected! Continue the conversation with confidence.';
+      sugestaoResposta = currentLang === 'pt' ? '"Que bom conversar com você! Podemos marcar algo sim."' : '"Great talking to you! We can schedule something."';
+    } else {
+      recomendacaoTexto = currentLang === 'pt' ? 'Mantenha limites saudáveis e observe consistência nas próximas mensagens.' : 'Maintain healthy boundaries and observe consistency in future messages.';
+      sugestaoResposta = currentLang === 'pt' ? '"Continue a conversa de forma natural e observe consistência."' : '"Continue the conversation naturally and observe consistency."';
+    }
+    
+    ultimaAnalise = { risco, interesse, gaslightingScore, tom, perfil, recomendacao: recomendacaoTexto, idioma: idiomaMsg };
+    feedbackDado = false;
+    document.getElementById("feedbackArea").style.display = "block";
+    
+    let nivelRisco = risco < 25 ? "🟢 " + t.riskLow : risco < 55 ? "🟡 " + t.riskMedium : "🔴 " + t.riskHigh;
+    let nivelInteresse = interesse < 25 ? "🔵 " + (currentLang === 'pt' ? "Baixo" : "Low") : interesse < 60 ? "🟡 " + (currentLang === 'pt' ? "Médio" : "Medium") : "🟢 " + (currentLang === 'pt' ? "Alto" : "High");
+    
+    document.getElementById("resultado").innerHTML = `
+      <div class="resultado-grid">
+        <div class="card">
+          <div class="card-title">⚠️ ${t.risk}</div>
+          <div class="card-value">${nivelRisco} — ${risco}%</div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${risco}%; background: ${risco > 55 ? '#ef4444' : risco > 25 ? '#eab308' : '#22c55e'};"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">❤️ ${t.interest}</div>
+          <div class="card-value">${nivelInteresse} — ${interesse}%</div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${interesse}%; background: ${interesse > 60 ? '#22c55e' : interesse > 25 ? '#eab308' : '#3b82f6'};"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎭 ${t.gaslighting}</div>
+          <div class="card-value">${gaslightingScore > 20 ? '🔴 ' + t.detected : '🟢 ' + t.notDetected} — ${gaslightingScore}%</div>
+          ${gaslightingScore > 0 ? `<div style="font-size:11px; margin-top:5px; color: var(--text-secondary);">${palavrasGaslighting.slice(0,2).join(", ")}</div>` : ''}
+        </div>
+      </div>
+      
+      <div class="resultado-final">
+        <div class="veredito"><strong>🎯 ${t.verdict}:</strong> ${gaslightingScore > 30 ? '⚠️ ' + t.gaslighting + '!' : risco > 55 ? '⚠️ ' + (currentLang === 'pt' ? 'Alto risco!' : 'High risk!') : interesse > 60 ? '✅ ' + (currentLang === 'pt' ? 'Positivo' : 'Positive') : '📋 ' + (currentLang === 'pt' ? 'Neutro' : 'Neutral')}</div>
+        <div class="recomendacao"><strong>💡 ${t.recommendation}:</strong> ${recomendacaoTexto}</div>
+        <div class="sugestao-resposta"><strong>💬 ${t.suggestion}:</strong><br>${sugestaoResposta}</div>
+        
+        <div class="comparacao">
+          <div class="comparacao-item">
+            <div class="metrica-label">📊 ${t.health}</div>
+            <div class="metrica-valor">${saudabilidade}%</div>
+            <div>${comparacaoMsg}</div>
+          </div>
+          <div class="comparacao-item">
+            <div class="metrica-label">📈 ${t.avgRisk}</div>
+            <div class="metrica-valor">${mediaRisco}%</div>
+            <div>${historicoAnalises.length} ${t.words.toLowerCase()}</div>
+          </div>
+        </div>
+        
+        <div class="metricas-extras">
+          <div class="metrica"><div class="metrica-label">🎤 ${t.tone}</div><div class="metrica-valor">${tom}</div></div>
+          <div class="metrica"><div class="metrica-label">👤 ${t.profile}</div><div class="metrica-valor">${perfilIcone} ${perfil}</div></div>
+          <div class="metrica"><div class="metrica-label">⏰ ${t.urgency}</div><div class="metrica-valor">${urgenciaScore}%</div></div>
+          <div class="metrica"><div class="metrica-label">🧠 ${t.emotion}</div><div class="metrica-valor">${emocaoIcone} ${emocao}</div></div>
+        </div>
+      </div>
+      
+      <div class="stats-row">
+        <div class="stat-item">📏 ${texto.length} ${t.characters}</div>
+        <div class="stat-item">📊 ${numPalavras} ${t.words}</div>
+        <div class="stat-item">❓ ${qtdPerguntas} ${t.questions}</div>
+        <div class="stat-item">🔑 ${t.keywords}: <span class="stat-value">${palavrasChave.slice(0,2).join(", ") || t.none}</span></div>
+      </div>
+    `;
+  }
+  
+  function mudarTema(tema) {
+    document.body.classList.remove('tema-escuro', 'tema-claro', 'tema-alto-contraste');
+    document.body.classList.add(`tema-${tema}`);
+    localStorage.setItem('tema', tema);
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('ativo'));
+    document.getElementById(`btn-${tema}`).classList.add('ativo');
+  }
+  
+  // Inicialização
+  window.addEventListener('load', () => {
+    setTimeout(mostrarDisclaimer, 500);
+  });
+  
+  const temaSalvo = localStorage.getItem('tema') || 'escuro';
+  mudarTema(temaSalvo);
+  
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.width = p.style.height = Math.random() * 5 + 2 + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = Math.random() * 10 + 5 + 's';
+      p.style.background = `rgba(34, 197, 94, ${Math.random() * 0.4 + 0.1})`;
+      container.appendChild(p);
+    }
+  }
+  createParticles();
+  
+  document.getElementById("texto").addEventListener("keydown", e => {
+    if (e.ctrlKey && e.key === "Enter") analisar();
+  });
+</script>
+</body>
+</html>
